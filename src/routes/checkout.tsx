@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { TiendyCheckout } from "@/components/tiendy-checkout";
+import { isTiendyConfigured } from "@/integrations/tiendy/storefront";
 import { z } from "zod";
 import { Header } from "@/components/header";
 import { StoreSpinner } from "@/components/store-feedback";
@@ -55,6 +57,10 @@ const checkoutSchema = z
   });
 
 function Checkout() {
+  return isTiendyConfigured() ? <TiendyCheckout /> : <LegacyCheckout />;
+}
+
+function LegacyCheckout() {
   const { items, totalAmount, clear } = useCart();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);

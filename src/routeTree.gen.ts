@@ -13,6 +13,7 @@ import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductoIdRouteImport } from './routes/producto.$id'
+import { Route as PagoRetornoRouteImport } from './routes/pago.retorno'
 import { Route as GraciasOrderNumberRouteImport } from './routes/gracias.$orderNumber'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdminProductosRouteImport } from './routes/admin.productos'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const ProductoIdRoute = ProductoIdRouteImport.update({
   id: '/producto/$id',
   path: '/producto/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagoRetornoRoute = PagoRetornoRouteImport.update({
+  id: '/pago/retorno',
+  path: '/pago/retorno',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GraciasOrderNumberRoute = GraciasOrderNumberRouteImport.update({
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/admin/productos': typeof AdminProductosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/gracias/$orderNumber': typeof GraciasOrderNumberRoute
+  '/pago/retorno': typeof PagoRetornoRoute
   '/producto/$id': typeof ProductoIdRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/admin/productos': typeof AdminProductosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/gracias/$orderNumber': typeof GraciasOrderNumberRoute
+  '/pago/retorno': typeof PagoRetornoRoute
   '/producto/$id': typeof ProductoIdRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/admin/productos': typeof AdminProductosRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/gracias/$orderNumber': typeof GraciasOrderNumberRoute
+  '/pago/retorno': typeof PagoRetornoRoute
   '/producto/$id': typeof ProductoIdRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/auth/callback'
     | '/gracias/$orderNumber'
+    | '/pago/retorno'
     | '/producto/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/auth/callback'
     | '/gracias/$orderNumber'
+    | '/pago/retorno'
     | '/producto/$id'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/auth/callback'
     | '/gracias/$orderNumber'
+    | '/pago/retorno'
     | '/producto/$id'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   AdminProductosRoute: typeof AdminProductosRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   GraciasOrderNumberRoute: typeof GraciasOrderNumberRoute
+  PagoRetornoRoute: typeof PagoRetornoRoute
   ProductoIdRoute: typeof ProductoIdRoute
 }
 
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pago/retorno': {
+      id: '/pago/retorno'
+      path: '/pago/retorno'
+      fullPath: '/pago/retorno'
+      preLoaderRoute: typeof PagoRetornoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gracias/$orderNumber': {
       id: '/gracias/$orderNumber'
       path: '/gracias/$orderNumber'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminProductosRoute: AdminProductosRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   GraciasOrderNumberRoute: GraciasOrderNumberRoute,
+  PagoRetornoRoute: PagoRetornoRoute,
   ProductoIdRoute: ProductoIdRoute,
 }
 export const routeTree = rootRouteImport
