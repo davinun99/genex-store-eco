@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Search, UserRound } from "lucide-react";
+import { ShoppingBag, Search, UserRound, Gift } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useCart } from "@/contexts/cart-context";
 import { STORE } from "@/lib/store-config";
@@ -42,8 +42,9 @@ export function Header({ onSearch, onSearchSubmit, searchValue }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/10 bg-white/95 backdrop-blur-md">
-      <div className="bg-brand px-4 py-2 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-brand-foreground sm:text-xs sm:tracking-[0.18em]">
-        {PROMOTION.headline}
+      <div className="flex items-center justify-center gap-2 bg-[#123d2b] px-4 py-2 text-center text-[9px] font-bold uppercase tracking-[0.14em] text-white sm:text-xs sm:tracking-[0.18em]">
+        <Gift className="size-3.5 shrink-0 text-[#f1cf80]" aria-hidden="true" />
+        <span>Navidad Genex · Hasta {PROMOTION.discountPercent}% off en productos seleccionados</span>
       </div>
       <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link
