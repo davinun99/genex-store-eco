@@ -2,10 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { StoreLoader } from "@/components/store-feedback";
 import { inventario } from "@/integrations/inventario/client";
-import {
-  getPostLoginPath,
-  POST_LOGIN_PATH_KEY,
-} from "@/integrations/inventario/auth";
+import { getPostLoginPath, POST_LOGIN_PATH_KEY } from "@/integrations/inventario/auth";
 
 export const Route = createFileRoute("/auth/callback")({
   head: () => ({ meta: [{ title: "Ingresando — Genex Store" }] }),
