@@ -61,7 +61,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           }}
         />
         <div className="mt-3 text-center">
-          <Link to="/" replace className="text-sm text-muted-foreground underline underline-offset-4">
+          <Link
+            to="/"
+            replace
+            className="text-sm text-muted-foreground underline underline-offset-4"
+          >
             Volver al inicio
           </Link>
         </div>

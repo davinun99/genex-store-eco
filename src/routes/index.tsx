@@ -119,15 +119,15 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: `${STORE.name} — Black Friday en Paraguay` },
+      { title: `${STORE.name} — Ofertas en Paraguay` },
       {
         name: "description",
-        content: `Black Friday en ${STORE.name}: hasta 30% OFF en productos seleccionados. Explorá tecnología, perfumes, accesorios y más en Paraguay.`,
+        content: `Hasta ${PROMOTION.discountPercent}% OFF en productos seleccionados de ${STORE.name}. Explorá tecnología, perfumes, accesorios y más en Paraguay.`,
       },
-      { property: "og:title", content: `${STORE.name} · Black Friday Paraguay` },
+      { property: "og:title", content: `${STORE.name} · Ofertas en Paraguay` },
       {
         property: "og:description",
-        content: "Hasta 30% OFF en productos seleccionados. Ofertas por tiempo limitado.",
+        content: `Hasta ${PROMOTION.discountPercent}% OFF en productos seleccionados. Ofertas por tiempo limitado.`,
       },
     ],
     links: [{ rel: "canonical", href: `${STORE.url}/` }],
@@ -246,11 +246,7 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header
-        onSearch={setSearchInput}
-        onSearchSubmit={submitSearch}
-        searchValue={searchInput}
-      />
+      <Header onSearch={setSearchInput} onSearchSubmit={submitSearch} searchValue={searchInput} />
 
       <section className="relative isolate overflow-hidden border-b border-black bg-[#080808] text-white">
         <div
@@ -260,13 +256,11 @@ function Home() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:px-8 lg:py-24">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 border border-brand/45 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white sm:text-xs">
-              <span className="size-1.5 bg-brand" /> Black Friday · Paraguay
+              <span className="size-1.5 bg-brand" /> Ofertas especiales · Paraguay
             </p>
             <h1 className="font-display text-[clamp(2.45rem,8vw,5.75rem)] font-bold leading-[0.9] tracking-[-0.065em]">
-              BLACK FRIDAY.
-              <span className="mt-2 block text-white">
-                HASTA {PROMOTION.discountPercent}% OFF.
-              </span>
+              OFERTAS ESPECIALES.
+              <span className="mt-2 block text-white">HASTA {PROMOTION.discountPercent}% OFF.</span>
             </h1>
             <p className="mt-7 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
               Aprovechá precios especiales en productos seleccionados de tecnología, perfumes y
@@ -292,7 +286,7 @@ function Home() {
 
           <div
             role="img"
-            aria-label={`Black Friday en Genex Store: hasta ${PROMOTION.discountPercent}% de descuento`}
+            aria-label={`Ofertas en Genex Store: hasta ${PROMOTION.discountPercent}% de descuento`}
             className="relative flex min-h-64 flex-col justify-between overflow-hidden border border-brand/40 bg-[#111] p-6 sm:min-h-80 sm:p-9 lg:min-h-[22rem]"
           >
             <div
@@ -577,10 +571,13 @@ function CategoryShowcase({
           Deslizá para explorar
         </p>
 
-        <div id="ofertas" className="order-1 mb-6 flex scroll-mt-24 items-end justify-between gap-4">
+        <div
+          id="ofertas"
+          className="order-1 mb-6 flex scroll-mt-24 items-end justify-between gap-4"
+        >
           <div>
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-              Black Friday · Descuentos activos
+              Descuentos activos
             </p>
             <h3 className="font-display text-2xl font-bold uppercase tracking-[-0.04em] sm:text-3xl">
               Ofertas destacadas

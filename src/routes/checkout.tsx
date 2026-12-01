@@ -183,7 +183,7 @@ function Checkout() {
             quantity: i.quantity,
             unit_price: i.price,
             ...(i.originalPrice ? { original_unit_price: i.originalPrice } : {}),
-            promotion: "HASTA_30_OFF",
+            promotion: "HASTA_20_OFF",
           })),
         },
         sessionData.session ?? undefined,
