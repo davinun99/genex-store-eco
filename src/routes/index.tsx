@@ -14,6 +14,7 @@ import { ProductCard } from "@/components/product-card";
 import { StoreError, StoreLoader } from "@/components/store-feedback";
 import { friendlyErrorMessage } from "@/lib/store-errors";
 import { STORE } from "@/lib/store-config";
+import { isChristmasTheme } from "@/lib/store-theme";
 import { isStorefrontProduct } from "@/lib/storefront-product";
 import { getPromotionPrice, PROMOTION } from "@/lib/promotion";
 import {
@@ -250,36 +251,51 @@ function Home() {
     <div className="min-h-screen bg-background">
       <Header onSearch={setSearchInput} onSearchSubmit={submitSearch} searchValue={searchInput} />
 
-      <section className="relative isolate overflow-hidden border-b border-black bg-[#07130d] text-white">
+      <section
+        className={`relative isolate overflow-hidden border-b border-black text-white ${isChristmasTheme ? "bg-[#07130d]" : "bg-[#080808]"}`}
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-40 -top-40 size-[30rem] rounded-full bg-[#1f6b45]/25 blur-3xl"
+          className={`pointer-events-none absolute -right-40 -top-40 size-[30rem] rounded-full blur-3xl ${isChristmasTheme ? "bg-[#1f6b45]/25" : "bg-brand/[0.12]"}`}
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-48 -left-40 size-[28rem] rounded-full bg-[#8d1f2d]/20 blur-3xl"
-        />
+        {isChristmasTheme && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-48 -left-40 size-[28rem] rounded-full bg-[#8d1f2d]/20 blur-3xl"
+          />
+        )}
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.2fr_0.8fr] lg:px-8 lg:py-24">
           <div>
-            <p className="mb-5 inline-flex items-center gap-2 border border-[#f1cf80]/45 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white sm:text-xs">
-              <TreePine className="size-4 text-[#f1cf80]" aria-hidden="true" />
-              Temporada de regalos · Paraguay
+            <p
+              className={`mb-5 inline-flex items-center gap-2 border px-3 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white sm:text-xs ${isChristmasTheme ? "border-[#f1cf80]/45" : "border-brand/45"}`}
+            >
+              {isChristmasTheme ? (
+                <TreePine className="size-4 text-[#f1cf80]" aria-hidden="true" />
+              ) : (
+                <span className="size-1.5 bg-brand" />
+              )}
+              {isChristmasTheme
+                ? "Temporada de regalos · Paraguay"
+                : "Ofertas especiales · Paraguay"}
             </p>
             <h1 className="font-display text-[clamp(2.45rem,8vw,5.75rem)] font-bold leading-[0.9] tracking-[-0.065em]">
-              NAVIDAD GENEX.
-              <span className="mt-2 block text-[#f1cf80]">HASTA {PROMOTION.discountPercent}% OFF.</span>
+              {isChristmasTheme ? "NAVIDAD GENEX." : "OFERTAS ESPECIALES."}
+              <span className={`mt-2 block ${isChristmasTheme ? "text-[#f1cf80]" : "text-white"}`}>
+                HASTA {PROMOTION.discountPercent}% OFF.
+              </span>
             </h1>
             <p className="mt-7 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base">
-              Encontrá el regalo ideal entre tecnología, perfumes y accesorios. Aprovechá los
-              descuentos en productos seleccionados; el precio final ya aparece en cada producto.
+              {isChristmasTheme
+                ? "Encontrá el regalo ideal entre tecnología, perfumes y accesorios. Aprovechá los descuentos en productos seleccionados; el precio final ya aparece en cada producto."
+                : "Aprovechá precios especiales en productos seleccionados de tecnología, perfumes y accesorios. El descuento ya aparece aplicado en cada producto."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#ofertas"
-                className="inline-flex items-center gap-2 border border-[#f1cf80] bg-[#a92132] px-5 py-3 text-sm font-bold text-white transition hover:border-[#ffe4a3] hover:bg-[#861a28]"
+                className={`inline-flex items-center gap-2 border px-5 py-3 text-sm font-bold text-white transition ${isChristmasTheme ? "border-[#f1cf80] bg-[#a92132] hover:border-[#ffe4a3] hover:bg-[#861a28]" : "border-brand bg-brand hover:border-[#003a8c] hover:bg-[#003a8c]"}`}
               >
-                <Gift className="size-4" aria-hidden="true" />
-                Ver regalos
+                {isChristmasTheme && <Gift className="size-4" aria-hidden="true" />}
+                {isChristmasTheme ? "Ver regalos" : "Ver ofertas"}
                 <ArrowRight className="size-4" />
               </a>
               <a
@@ -296,20 +312,24 @@ function Home() {
           <div
             role="img"
             aria-label={`Ofertas en Genex Store: hasta ${PROMOTION.discountPercent}% de descuento`}
-            className="relative flex min-h-64 flex-col justify-between overflow-hidden border border-[#f1cf80]/45 bg-[#0d2117] p-6 sm:min-h-80 sm:p-9 lg:min-h-[22rem]"
+            className={`relative flex min-h-64 flex-col justify-between overflow-hidden border p-6 sm:min-h-80 sm:p-9 lg:min-h-[22rem] ${isChristmasTheme ? "border-[#f1cf80]/45 bg-[#0d2117]" : "border-brand/40 bg-[#111]"}`}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full border-[24px] border-[#f1cf80]/10 sm:size-64"
+              className={`pointer-events-none absolute -right-12 -top-12 size-48 rounded-full border-[24px] sm:size-64 ${isChristmasTheme ? "border-[#f1cf80]/10" : "border-brand/[0.12]"}`}
             />
             <div className="relative flex items-center justify-between gap-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/65 sm:text-xs">
-                Edición de Navidad · Genex Store
+                {isChristmasTheme ? "Edición de Navidad · Genex Store" : "Genex Store · Paraguay"}
               </p>
-              <Gift className="size-6 shrink-0 text-[#f1cf80]" aria-hidden="true" />
+              {isChristmasTheme && (
+                <Gift className="size-6 shrink-0 text-[#f1cf80]" aria-hidden="true" />
+              )}
             </div>
             <div className="relative">
-              <div className="font-display text-[clamp(6rem,18vw,11rem)] font-bold leading-[0.75] tracking-[-0.1em] text-[#f1cf80]">
+              <div
+                className={`font-display text-[clamp(6rem,18vw,11rem)] font-bold leading-[0.75] tracking-[-0.1em] ${isChristmasTheme ? "text-[#f1cf80]" : "text-white"}`}
+              >
                 {PROMOTION.discountPercent}
                 <span className="ml-1 text-[0.58em]">%</span>
               </div>
@@ -317,9 +337,11 @@ function Home() {
                 De descuento
               </p>
             </div>
-            <div className="relative flex items-center justify-between border-t border-white/15 pt-4 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/55 sm:text-[10px]">
+            <div
+              className={`relative flex items-center justify-between border-t border-white/15 pt-4 text-[9px] font-semibold uppercase tracking-[0.2em] sm:text-[10px] ${isChristmasTheme ? "text-white/55" : "text-white/45"}`}
+            >
               <span>Productos seleccionados</span>
-              <span>Ideas para regalar</span>
+              <span>{isChristmasTheme ? "Ideas para regalar" : "Por tiempo limitado"}</span>
             </div>
           </div>
         </div>

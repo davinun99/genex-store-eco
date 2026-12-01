@@ -6,7 +6,7 @@
 
 /*
  * Genex Store design system.
- * Seasonal palette: black, white, evergreen and warm gold.
+ * Base palette: black, white and GENEX blue. Seasonal colors are layered below.
  */
 
 @theme inline {
@@ -66,8 +66,8 @@
   --primary: oklch(0.18 0.02 70);
   --primary-foreground: oklch(0.985 0.005 95);
 
-  /* Christmas evergreen replaces the usual GENEX blue for the seasonal theme. */
-  --brand: #17633b;
+  /* GENEX brand blue */
+  --brand: #0047ab;
   --brand-foreground: #fff;
 
   --secondary: oklch(0.94 0.01 90);
@@ -80,7 +80,7 @@
   --destructive-foreground: oklch(0.985 0.005 95);
   --border: oklch(0.9 0.01 90);
   --input: oklch(0.92 0.01 90);
-  --ring: #17633b;
+  --ring: #0047ab;
 }
 
 .dark {
@@ -95,19 +95,30 @@
   --popover-foreground: oklch(0.97 0.008 95);
   --primary: oklch(0.97 0.008 95);
   --primary-foreground: oklch(0.18 0.02 70);
-  --brand: #17633b;
+  --brand: #0047ab;
   --brand-foreground: #fff;
   --secondary: oklch(0.26 0.018 75);
   --secondary-foreground: oklch(0.97 0.008 95);
   --muted: oklch(0.26 0.018 75);
   --muted-foreground: oklch(0.7 0.015 80);
-  --accent: oklch(0.3 0.04 150);
+  --accent: oklch(0.3 0.04 260);
   --accent-foreground: oklch(0.97 0.008 95);
   --destructive: oklch(0.7 0.19 22);
   --destructive-foreground: oklch(0.18 0.02 70);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.7 0.15 260);
+}
+
+:root[data-store-theme="christmas"] {
+  --brand: #17633b;
+  --ring: #17633b;
+}
+
+:root.dark[data-store-theme="christmas"] {
+  --brand: #17633b;
   --ring: oklch(0.7 0.13 150);
+  --accent: oklch(0.3 0.04 150);
 }
 
 @layer base {
