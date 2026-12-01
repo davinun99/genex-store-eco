@@ -6,7 +6,7 @@
 
 /*
  * Genex Store design system.
- * Brand: black, white and GENEX blue.
+ * Base palette: black, white and GENEX blue. Seasonal colors are layered below.
  */
 
 @theme inline {
@@ -108,6 +108,17 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.7 0.15 260);
+}
+
+:root[data-store-theme="christmas"] {
+  --brand: #17633b;
+  --ring: #17633b;
+}
+
+:root.dark[data-store-theme="christmas"] {
+  --brand: #17633b;
+  --ring: oklch(0.7 0.13 150);
+  --accent: oklch(0.3 0.04 150);
 }
 
 @layer base {
