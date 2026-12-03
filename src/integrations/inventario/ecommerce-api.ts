@@ -252,25 +252,52 @@ export type EcommerceDiscountProposal = {
   proposed_price: number;
   margin_percent: number;
   eligible: boolean;
+  discount_percent?: number | null;
+  has_discount?: boolean;
+  current_price?: number | null;
 };
 
 export type EcommerceDiscountProposalsResponse = {
   data: EcommerceDiscountProposal[];
-  pagination: { page: number; limit: number; total: number; pages: number };
+  pagination?: { page: number; limit: number; total: number; pages: number };
+  page?: number;
+  limit?: number;
+  total?: number;
+  pages?: number;
 };
 
 export async function getEcommerceDiscountProposals(
   session: Session,
-  params: { page: number; limit?: number; search?: string },
+  params: {
+    page: number;
+    limit?: number;
+    search?: string;
+    status?: "all" | "with_discount" | "without_discount";
+  },
 ) {
   const query = new URLSearchParams({
     page: String(params.page),
     limit: String(params.limit ?? 20),
   });
   if (params.search?.trim()) query.set("search", params.search.trim());
+  if (params.status) query.set("status", params.status);
   return apiRequest<EcommerceDiscountProposalsResponse>(`/ecommerce-discount-proposals?${query}`, {
     session,
   });
+}
+
+export async function removeEcommerceDiscounts(session: Session, productIds: string[]) {
+  if (productIds.length > 50) {
+    throw new Error("Solo se pueden quitar descuentos de hasta 50 productos por llamada.");
+  }
+  return apiRequest<{ removed?: number; updated?: number; rejected?: number }>(
+    "/ecommerce-discount-proposals",
+    {
+      method: "POST",
+      session,
+      body: { remove_ids: productIds },
+    },
+  );
 }
 
 export async function approveEcommerceDiscountProposals(
