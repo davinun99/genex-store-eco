@@ -90,6 +90,7 @@ function ThankYou() {
                   <li key={index} className="flex justify-between gap-3 py-3 text-sm">
                     <span>
                       {quantity} × {String(item.product_name ?? item.name ?? "Producto")}
+                      {item.variant_name ? ` · ${String(item.variant_name)}` : ""}
                       {item.presentation_ml ? ` · ${String(item.presentation_ml)} ml` : ""}
                     </span>
                     <span className="shrink-0">{formatGs(quantity * unitPrice)}</span>

@@ -11,7 +11,11 @@ import { getEcommerceProduct } from "@/integrations/inventario/ecommerce-api";
 import { getCartItemKey } from "@/lib/cart-item";
 import { calculateDecantPrice, getBottleVolumeMl } from "@/lib/perfume-decants";
 import { getPromotionPrice } from "@/lib/promotion";
-import { isStorefrontProduct } from "@/lib/storefront-product";
+import {
+  getProductAvailableStock,
+  getVariantAvailableStock,
+  isStorefrontProduct,
+} from "@/lib/storefront-product";
 import { roundPriceUpToThousand } from "@/lib/format";
 
 export interface CartItem {
@@ -24,6 +28,8 @@ export interface CartItem {
   sku: string;
   imageUrl?: string | null;
   sizeMl?: number;
+  variantId?: string;
+  variantName?: string;
 }
 
 interface CartContextValue {
@@ -94,6 +100,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
             const product = latest.get(item.id);
             if (!product) return item;
             if (!isStorefrontProduct(product)) return [];
+            const variant = item.variantId
+              ? product.variants?.find((candidate) => candidate.id === item.variantId)
+              : undefined;
+            if (item.variantId && !variant) return [];
+            if (!item.variantId && (product.variants?.length ?? 0) > 0) return [];
             const promotion = getPromotionPrice(product);
             const bottleVolumeMl = getBottleVolumeMl(product.name, product.description);
             const price = item.sizeMl
@@ -107,8 +118,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
                 ...item,
                 price,
                 originalPrice: price < originalPrice ? originalPrice : undefined,
-                stock: product.current_stock,
-                imageUrl: product.image_url,
+                stock: variant
+                  ? getVariantAvailableStock(variant)
+                  : getProductAvailableStock(product),
+                imageUrl: variant?.image_url || product.image_url,
+                variantName: variant?.name,
               },
             ];
           }),

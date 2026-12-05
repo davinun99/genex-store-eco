@@ -91,6 +91,36 @@ export async function getEcommerceProduct(id: string) {
   return (record.product ?? record.data ?? payload) as InventarioProduct | null;
 }
 
+export async function uploadEcommerceProductImage(
+  session: Session,
+  productId: string,
+  file: File,
+  variantId?: string,
+) {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("product_id", productId);
+  if (variantId) body.append("variant_id", variantId);
+  return apiRequest<{
+    success: boolean;
+    image_url: string;
+    path: string;
+    variant_id: string | null;
+  }>("/upload-product-image", { method: "POST", session, body });
+}
+
+export async function deleteEcommerceProductImage(
+  session: Session,
+  productId: string,
+  variantId?: string,
+) {
+  return apiRequest<{ success: boolean }>("/delete-product-image", {
+    method: "POST",
+    session,
+    body: { product_id: productId, ...(variantId ? { variant_id: variantId } : {}) },
+  });
+}
+
 export async function uploadOrderReceipt(file: File) {
   const body = new FormData();
   body.append("file", file);

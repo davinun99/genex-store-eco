@@ -123,7 +123,7 @@ function AdminPanel({ session }: { session: Session }) {
   );
   const canManageImages = Boolean(
     access?.roles.some((role) =>
-      ["admin", "ecommerce_manager", "vendedor", "seller"].includes(role),
+      ["admin", "ecommerce_manager", "supervisor", "vendedor", "seller"].includes(role),
     ) ||
     access?.permissions.includes("products.images.manage") ||
     access?.sections.some((value) => /imagen|image|foto|product/i.test(value)),
@@ -217,7 +217,7 @@ function AdminPanel({ session }: { session: Session }) {
         ) : section === "sync" && canManageSync ? (
           <ProductSyncManager session={session} />
         ) : (
-          <ProductImageManager email={session.user.email ?? "Admin"} />
+          <ProductImageManager email={session.user.email ?? "Admin"} session={session} />
         )}
       </div>
     </main>

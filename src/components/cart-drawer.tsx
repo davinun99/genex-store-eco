@@ -66,6 +66,11 @@ export function CartDrawer() {
                       >
                         {item.name}
                       </Link>
+                      {item.variantName && (
+                        <div className="mt-1 text-xs font-semibold text-muted-foreground">
+                          Sabor / tipo: {item.variantName}
+                        </div>
+                      )}
                       {item.sizeMl && (
                         <div className="mt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Presentación: {item.sizeMl} ml

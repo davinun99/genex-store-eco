@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Plus, PackageX } from "lucide-react";
 import type { InventarioProduct } from "@/integrations/inventario/client";
@@ -7,10 +7,15 @@ import { formatGs } from "@/lib/format";
 import { getPromotionPrice } from "@/lib/promotion";
 import { getProductRouteParam } from "@/lib/product-url";
 import { cacheCatalogProduct } from "@/lib/catalog-product-cache";
+import { getProductAvailableStock } from "@/lib/storefront-product";
 
 export function ProductCard({ product }: { product: InventarioProduct }) {
   const { addItem, setOpen } = useCart();
-  const outOfStock = product.current_stock <= 0;
+  const navigate = useNavigate();
+  const stock = getProductAvailableStock(product);
+  const outOfStock = stock <= 0;
+  const hasVariants = (product.variants?.length ?? 0) > 0;
+  const cardImageUrl = product.image_url || product.variants?.find((variant) => variant.image_url)?.image_url;
   const promotion = getPromotionPrice(product);
 
   useEffect(() => {
@@ -28,9 +33,9 @@ export function ProductCard({ product }: { product: InventarioProduct }) {
 
       <div className="pointer-events-none relative z-10 flex flex-1 flex-col">
         <div className="relative flex aspect-square items-center justify-center bg-[#f4f4f2]">
-          {product.image_url ? (
+          {cardImageUrl ? (
             <img
-              src={product.image_url}
+              src={cardImageUrl}
               alt={product.name}
               className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
             />
@@ -55,7 +60,11 @@ export function ProductCard({ product }: { product: InventarioProduct }) {
           <div className="line-clamp-2 font-display text-sm font-semibold leading-snug sm:text-base">
             {product.name}
           </div>
-          <div className="text-xs text-muted-foreground">Stock {product.current_stock}</div>
+          <div className="text-xs text-muted-foreground">
+            {hasVariants
+              ? `${product.variants?.length} opciones · ${stock} disponibles`
+              : `Stock ${stock}`}
+          </div>
           <div className="mt-auto flex flex-col gap-3 pt-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               {promotion.isPromoted && (
@@ -70,12 +79,19 @@ export function ProductCard({ product }: { product: InventarioProduct }) {
             <button
               disabled={outOfStock}
               onClick={() => {
+                if (hasVariants) {
+                  void navigate({
+                    to: "/producto/$id",
+                    params: { id: getProductRouteParam(product.name) },
+                  });
+                  return;
+                }
                 addItem({
                   id: product.id,
                   name: product.name,
                   price: promotion.price,
                   originalPrice: promotion.isPromoted ? promotion.originalPrice : undefined,
-                  stock: product.current_stock,
+                  stock,
                   sku: product.sku,
                   imageUrl: product.image_url,
                 });
@@ -83,7 +99,7 @@ export function ProductCard({ product }: { product: InventarioProduct }) {
               }}
               className={`${outOfStock ? "pointer-events-none" : "pointer-events-auto"} inline-flex h-9 w-full shrink-0 items-center justify-center gap-1 border border-black bg-black px-3 text-xs font-semibold text-white transition hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:border-black/10 disabled:bg-muted disabled:text-muted-foreground lg:w-auto`}
             >
-              <Plus className="size-3.5" /> Agregar
+              <Plus className="size-3.5" /> {hasVariants ? "Elegir opción" : "Agregar"}
             </button>
           </div>
         </div>

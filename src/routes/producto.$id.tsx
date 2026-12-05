@@ -1,7 +1,10 @@
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { inventario, type InventarioProduct } from "@/integrations/inventario/client";
-import { getEcommerceProduct, getEcommerceProducts } from "@/integrations/inventario/ecommerce-api";
+import {
+  getEcommerceProduct,
+  getEcommerceProducts,
+} from "@/integrations/inventario/ecommerce-api";
 import { Header } from "@/components/header";
 import { ProductCard } from "@/components/product-card";
 import { StoreError, StoreLoader } from "@/components/store-feedback";
@@ -10,7 +13,11 @@ import { useCart } from "@/contexts/cart-context";
 import { formatGs } from "@/lib/format";
 import { STORE } from "@/lib/store-config";
 import { getPromotionPrice } from "@/lib/promotion";
-import { isStorefrontProduct } from "@/lib/storefront-product";
+import {
+  getProductAvailableStock,
+  getVariantAvailableStock,
+  isStorefrontProduct,
+} from "@/lib/storefront-product";
 import { cacheCatalogProduct, getCachedCatalogProduct } from "@/lib/catalog-product-cache";
 import {
   getProductIdFromRouteParam,
@@ -29,7 +36,9 @@ import {
 
 async function fetchProduct(id: string): Promise<InventarioProduct | null> {
   const product = await getEcommerceProduct(id);
-  return product && product.current_stock > 0 && isStorefrontProduct(product) ? product : null;
+  return product && getProductAvailableStock(product) > 0 && isStorefrontProduct(product)
+    ? product
+    : null;
 }
 
 async function fetchProductBySlug(slug: string): Promise<InventarioProduct | null> {
@@ -40,7 +49,6 @@ async function fetchProductBySlug(slug: string): Promise<InventarioProduct | nul
       .from("products")
       .select("id,name,sku")
       .eq("is_active", true)
-      .gt("current_stock", 0)
       .order("id")
       .range(from, from + pageSize - 1);
 
@@ -99,6 +107,8 @@ export const Route = createFileRoute("/producto/$id")({
 
     const title = `${product.name} — ${STORE.name}`;
     const promotion = getPromotionPrice(product);
+    const productImageUrl =
+      product.image_url || product.variants?.find((variant) => variant.image_url)?.image_url;
     const description = (
       product.description?.trim() ||
       `Comprá ${product.name} en ${STORE.name}. Pago por transferencia y entrega en Paraguay.`
@@ -112,11 +122,11 @@ export const Route = createFileRoute("/producto/$id")({
         { property: "og:description", content: description },
         { property: "og:type", content: "product" },
         { property: "og:url", content: url },
-        ...(product.image_url ? [{ property: "og:image", content: product.image_url }] : []),
-        { name: "twitter:card", content: product.image_url ? "summary_large_image" : "summary" },
+        ...(productImageUrl ? [{ property: "og:image", content: productImageUrl }] : []),
+        { name: "twitter:card", content: productImageUrl ? "summary_large_image" : "summary" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        ...(product.image_url ? [{ name: "twitter:image", content: product.image_url }] : []),
+        ...(productImageUrl ? [{ name: "twitter:image", content: productImageUrl }] : []),
         { property: "product:price:amount", content: String(promotion.price) },
         { property: "product:price:currency", content: "PYG" },
         {
@@ -126,14 +136,14 @@ export const Route = createFileRoute("/producto/$id")({
             name: product.name,
             description,
             sku: product.sku,
-            ...(product.image_url ? { image: [product.image_url] } : {}),
+            ...(productImageUrl ? { image: [productImageUrl] } : {}),
             offers: {
               "@type": "Offer",
               url,
               priceCurrency: "PYG",
               price: promotion.price,
               availability:
-                product.current_stock > 0
+                getProductAvailableStock(product) > 0
                   ? "https://schema.org/InStock"
                   : "https://schema.org/OutOfStock",
               hasMerchantReturnPolicy: {
@@ -214,6 +224,22 @@ function ProductPage() {
   const { addItem, setOpen } = useCart();
   const [qty, setQty] = useState(1);
   const [selectedSizeMl, setSelectedSizeMl] = useState<number | null>(null);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const variants = product?.variants ?? [];
+  const availableVariants = variants.filter((variant) => getVariantAvailableStock(variant) > 0);
+  const selectedVariant =
+    variants.find(
+      (variant) =>
+        variant.id === selectedVariantId && getVariantAvailableStock(variant) > 0,
+    ) ??
+    availableVariants[0] ??
+    null;
+  const selectedStock = selectedVariant
+    ? getVariantAvailableStock(selectedVariant)
+    : (product?.current_stock ?? 0);
+  const productStock = product ? getProductAvailableStock(product) : 0;
+  const selectedImageUrl = selectedVariant?.image_url?.trim() || product?.image_url;
+  const displayQty = Math.min(qty, selectedStock);
 
   const categoryQuery = useQuery({
     queryKey: ["category", product?.category_id],
@@ -243,7 +269,7 @@ function ProductPage() {
         .filter(
           (candidate) =>
             candidate.id !== product!.id &&
-            candidate.current_stock > 0 &&
+            getProductAvailableStock(candidate) > 0 &&
             isStorefrontProduct(candidate),
         )
         .slice(0, 8);
@@ -287,7 +313,7 @@ function ProductPage() {
           <>
             <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
               <div className="mx-auto w-full max-w-[620px]">
-                {product.image_url ? (
+                {selectedImageUrl ? (
                   <Dialog>
                     <DialogTrigger asChild>
                       <button
@@ -296,8 +322,8 @@ function ProductPage() {
                         aria-label={`Ampliar imagen de ${product.name}`}
                       >
                         <img
-                          src={product.image_url}
-                          alt={product.name}
+                          src={selectedImageUrl}
+                          alt={selectedVariant ? `${product.name} · ${selectedVariant.name}` : product.name}
                           className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.03] sm:p-8"
                         />
                         <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 bg-white/95 px-3 py-2 text-xs font-semibold text-black shadow-sm">
@@ -308,8 +334,8 @@ function ProductPage() {
                     <DialogContent className="max-w-5xl border-black/10 bg-[#f4f4f2] p-3 sm:p-6">
                       <DialogTitle className="sr-only">Imagen ampliada: {product.name}</DialogTitle>
                       <img
-                        src={product.image_url}
-                        alt={product.name}
+                        src={selectedImageUrl}
+                        alt={selectedVariant ? `${product.name} · ${selectedVariant.name}` : product.name}
                         className="max-h-[82dvh] w-full object-contain"
                       />
                     </DialogContent>
@@ -346,11 +372,65 @@ function ProductPage() {
                   )}
                 </div>
 
+                {variants.length > 0 && (
+                  <fieldset className="mt-5">
+                    <legend className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                      Elegí sabor o tipo
+                    </legend>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      {[...variants]
+                        .sort((first, second) => (first.sort_order ?? 0) - (second.sort_order ?? 0))
+                        .map((variant) => {
+                          const stock = getVariantAvailableStock(variant);
+                          const selected = selectedVariant?.id === variant.id;
+                          return (
+                            <button
+                              key={variant.id}
+                              type="button"
+                              disabled={stock <= 0}
+                              onClick={() => {
+                                setSelectedVariantId(variant.id);
+                                setQty(1);
+                              }}
+                              className={`flex min-w-0 items-center gap-3 border p-2 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${selected ? "border-black bg-black text-white" : "border-black/15 hover:border-black"}`}
+                            >
+                              <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden bg-[#f4f4f2]">
+                                {variant.image_url ? (
+                                  <img
+                                    src={variant.image_url}
+                                    alt=""
+                                    className="size-full object-contain p-1"
+                                  />
+                                ) : (
+                                  <span className="font-display text-lg font-bold text-black/30">
+                                    {variant.name.charAt(0).toUpperCase()}
+                                  </span>
+                                )}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-semibold">
+                                  {variant.name}
+                                </span>
+                                <span
+                                  className={`mt-0.5 block text-xs ${selected ? "text-white/70" : "text-muted-foreground"}`}
+                                >
+                                  {stock > 0
+                                    ? `${stock} ${stock === 1 ? "disponible" : "disponibles"}`
+                                    : "Agotado"}
+                                </span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </fieldset>
+                )}
+
                 <div className="mt-3 flex items-center gap-2 text-sm">
-                  {product.current_stock > 0 ? (
+                  {selectedStock > 0 ? (
                     <span className="inline-flex items-center gap-2 border border-black/15 px-3 py-1.5 font-semibold">
-                      <PackageCheck className="size-4" /> {product.current_stock}{" "}
-                      {product.current_stock === 1 ? "disponible" : "disponibles"}
+                      <PackageCheck className="size-4" /> {selectedStock}{" "}
+                      {selectedStock === 1 ? "disponible" : "disponibles"}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 bg-destructive/15 px-3 py-1 font-semibold text-destructive">
@@ -365,7 +445,7 @@ function ProductPage() {
                   </p>
                 )}
 
-                {product.current_stock > 0 && (
+                {productStock > 0 && selectedStock > 0 && (
                   <div className="mt-5 border border-black/15 p-4 xl:p-5">
                     {isPerfume && (
                       <fieldset className="mb-5 border-b border-black/10 pb-5">
@@ -407,11 +487,11 @@ function ProductPage() {
                           >
                             <Minus className="size-4" />
                           </button>
-                          <span className="min-w-11 text-center text-sm font-bold">{qty}</span>
+                          <span className="min-w-11 text-center text-sm font-bold">{displayQty}</span>
                           <button
-                            onClick={() => setQty((q) => Math.min(product.current_stock, q + 1))}
+                            onClick={() => setQty((q) => Math.min(selectedStock, q + 1))}
                             className="grid size-10 place-items-center transition hover:bg-black hover:text-white disabled:opacity-30"
-                            disabled={qty >= product.current_stock}
+                            disabled={displayQty >= selectedStock}
                             aria-label="Sumar una unidad"
                           >
                             <Plus className="size-4" />
@@ -423,7 +503,7 @@ function ProductPage() {
                           Total
                         </p>
                         <p className="mt-2 font-display text-xl font-bold">
-                          {formatGs(selectedPrice * qty)}
+                          {formatGs(selectedPrice * displayQty)}
                         </p>
                       </div>
                     </div>
@@ -439,12 +519,14 @@ function ProductPage() {
                               selectedPrice < selectedOriginalPrice
                                 ? selectedOriginalPrice
                                 : undefined,
-                            stock: product.current_stock,
+                            stock: selectedStock,
                             sku: product.sku,
-                            imageUrl: product.image_url,
+                            imageUrl: selectedImageUrl,
                             sizeMl: selectedSizeMl ?? undefined,
+                            variantId: selectedVariant?.id,
+                            variantName: selectedVariant?.name,
                           },
-                          qty,
+                          displayQty,
                         );
                         setOpen(true);
                       }}

@@ -34,6 +34,17 @@ export interface InventarioProduct {
   created_at: string;
   updated_at: string;
   image_url: string | null;
+  has_variants?: boolean;
+  variants?: InventarioProductVariant[] | null;
+}
+
+export interface InventarioProductVariant {
+  id: string;
+  name: string;
+  stock: number;
+  available_stock?: number;
+  image_url: string | null;
+  sort_order?: number;
 }
 
 export interface InventarioCategory {

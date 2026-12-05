@@ -15,7 +15,7 @@ import { StoreError, StoreLoader } from "@/components/store-feedback";
 import { friendlyErrorMessage } from "@/lib/store-errors";
 import { STORE } from "@/lib/store-config";
 import { isChristmasTheme } from "@/lib/store-theme";
-import { isStorefrontProduct } from "@/lib/storefront-product";
+import { getProductAvailableStock, isStorefrontProduct } from "@/lib/storefront-product";
 import { getPromotionPrice, PROMOTION } from "@/lib/promotion";
 import {
   ArrowRight,
@@ -79,7 +79,7 @@ async function fetchProductsPage(cat: string, page: number, search: string) {
       .flat()
       .filter(
         (product) =>
-          product.current_stock > 0 &&
+          getProductAvailableStock(product) > 0 &&
           isStorefrontProduct(product) &&
           matchesSearch(product, search),
       );
@@ -90,7 +90,9 @@ async function fetchProductsPage(cat: string, page: number, search: string) {
   const products = await fetchAllProducts(cat === "all" ? undefined : cat);
   const all = products.filter(
     (product) =>
-      product.current_stock > 0 && isStorefrontProduct(product) && matchesSearch(product, search),
+      getProductAvailableStock(product) > 0 &&
+      isStorefrontProduct(product) &&
+      matchesSearch(product, search),
   );
   const from = (page - 1) * PAGE_SIZE;
   return { items: all.slice(from, from + PAGE_SIZE), total: all.length };
@@ -202,9 +204,12 @@ function Home() {
         .flat()
         .filter(
           (product) =>
-            product.current_stock > 0 &&
+            getProductAvailableStock(product) > 0 &&
             isStorefrontProduct(product) &&
-            Boolean(product.image_url?.trim()) &&
+            Boolean(
+              product.image_url?.trim() ||
+                product.variants?.some((variant) => Boolean(variant.image_url?.trim())),
+            ) &&
             getPromotionPrice(product).isPromoted,
         )
         .sort(

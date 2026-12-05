@@ -154,7 +154,7 @@ function Checkout() {
           `Entrega: ${parsed.data.fulfillmentMethod === "delivery" ? "Delivery" : "Retiro en tienda"}\n` +
           (parsed.data.address ? `Dirección: ${parsed.data.address}\n` : "") +
           `Total: ${formatGs(totalAmount)}\n\n` +
-          `Productos:\n${items.map((i) => `• ${i.quantity}x ${i.name}${i.sizeMl ? ` (${i.sizeMl} ml)` : ""}`).join("\n")}\n\n` +
+          `Productos:\n${items.map((i) => `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""}${i.sizeMl ? ` (${i.sizeMl} ml)` : ""}`).join("\n")}\n\n` +
           (file
             ? "Voy a adjuntar nuevamente el comprobante en este chat."
             : "No adjunté comprobante."),
@@ -179,6 +179,7 @@ function Checkout() {
           idempotency_key: crypto.randomUUID(),
           items: items.map((i) => ({
             product_id: i.id,
+            ...(i.variantId ? { variant_id: i.variantId } : {}),
             ...(i.sizeMl ? { presentation_ml: i.sizeMl } : {}),
             quantity: i.quantity,
             unit_price: i.price,
@@ -207,6 +208,7 @@ function Checkout() {
             customer_email: parsed.data.email,
             items: items.map((item) => ({
               name: item.name,
+              variant_name: item.variantName,
               quantity: item.quantity,
               unit_price: item.price,
               presentation_ml: item.sizeMl,
@@ -520,6 +522,11 @@ function Checkout() {
                     >
                       <div>
                         <div className="font-semibold leading-snug">{i.name}</div>
+                        {i.variantName && (
+                          <div className="text-xs font-medium text-muted-foreground">
+                            Sabor / tipo: {i.variantName}
+                          </div>
+                        )}
                         {i.sizeMl && (
                           <div className="text-xs font-medium text-muted-foreground">
                             {i.sizeMl} ml
@@ -575,7 +582,7 @@ function Checkout() {
                     `¡Hola! Quiero hacer un pedido en ${STORE.name} por ${formatGs(totalAmount)}:\n` +
                       items
                         .map(
-                          (i) => `• ${i.quantity}x ${i.name}${i.sizeMl ? ` (${i.sizeMl} ml)` : ""}`,
+                          (i) => `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""}${i.sizeMl ? ` (${i.sizeMl} ml)` : ""}`,
                         )
                         .join("\n"),
                   )}`}
