@@ -1,10 +1,7 @@
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { inventario, type InventarioProduct } from "@/integrations/inventario/client";
-import {
-  getEcommerceProduct,
-  getEcommerceProducts,
-} from "@/integrations/inventario/ecommerce-api";
+import { getEcommerceProduct, getEcommerceProducts } from "@/integrations/inventario/ecommerce-api";
 import { Header } from "@/components/header";
 import { ProductCard } from "@/components/product-card";
 import { StoreError, StoreLoader } from "@/components/store-feedback";
@@ -229,8 +226,7 @@ function ProductPage() {
   const availableVariants = variants.filter((variant) => getVariantAvailableStock(variant) > 0);
   const selectedVariant =
     variants.find(
-      (variant) =>
-        variant.id === selectedVariantId && getVariantAvailableStock(variant) > 0,
+      (variant) => variant.id === selectedVariantId && getVariantAvailableStock(variant) > 0,
     ) ??
     availableVariants[0] ??
     null;
@@ -323,7 +319,11 @@ function ProductPage() {
                       >
                         <img
                           src={selectedImageUrl}
-                          alt={selectedVariant ? `${product.name} · ${selectedVariant.name}` : product.name}
+                          alt={
+                            selectedVariant
+                              ? `${product.name} · ${selectedVariant.name}`
+                              : product.name
+                          }
                           className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.03] sm:p-8"
                         />
                         <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 bg-white/95 px-3 py-2 text-xs font-semibold text-black shadow-sm">
@@ -335,7 +335,11 @@ function ProductPage() {
                       <DialogTitle className="sr-only">Imagen ampliada: {product.name}</DialogTitle>
                       <img
                         src={selectedImageUrl}
-                        alt={selectedVariant ? `${product.name} · ${selectedVariant.name}` : product.name}
+                        alt={
+                          selectedVariant
+                            ? `${product.name} · ${selectedVariant.name}`
+                            : product.name
+                        }
                         className="max-h-[82dvh] w-full object-contain"
                       />
                     </DialogContent>
@@ -487,7 +491,9 @@ function ProductPage() {
                           >
                             <Minus className="size-4" />
                           </button>
-                          <span className="min-w-11 text-center text-sm font-bold">{displayQty}</span>
+                          <span className="min-w-11 text-center text-sm font-bold">
+                            {displayQty}
+                          </span>
                           <button
                             onClick={() => setQty((q) => Math.min(selectedStock, q + 1))}
                             className="grid size-10 place-items-center transition hover:bg-black hover:text-white disabled:opacity-30"

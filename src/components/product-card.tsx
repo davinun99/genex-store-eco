@@ -15,7 +15,8 @@ export function ProductCard({ product }: { product: InventarioProduct }) {
   const stock = getProductAvailableStock(product);
   const outOfStock = stock <= 0;
   const hasVariants = (product.variants?.length ?? 0) > 0;
-  const cardImageUrl = product.image_url || product.variants?.find((variant) => variant.image_url)?.image_url;
+  const cardImageUrl =
+    product.image_url || product.variants?.find((variant) => variant.image_url)?.image_url;
   const promotion = getPromotionPrice(product);
 
   useEffect(() => {

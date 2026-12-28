@@ -213,7 +213,10 @@ function AdminPanel({ session }: { session: Session }) {
         {section === "orders" && canManageOrders ? (
           <OrdersDashboard session={session} />
         ) : section === "discounts" && canManageDiscounts ? (
-          <ProductDiscountManager session={session} />
+          <ProductDiscountManager
+            session={session}
+            isAdmin={access?.roles.some((role) => role.toLowerCase() === "admin")}
+          />
         ) : section === "sync" && canManageSync ? (
           <ProductSyncManager session={session} />
         ) : (

@@ -340,3 +340,77 @@ export async function approveEcommerceDiscountProposals(
     body: { items },
   });
 }
+
+export type EcommerceClearanceCategory = {
+  id: string;
+  name: string;
+  total_products: number;
+  in_clearance: number;
+};
+
+export type EcommerceClearanceProduct = {
+  id: string;
+  name: string;
+  sku?: string | null;
+  image_url?: string | null;
+  category_id?: string | null;
+  sale_price: number;
+  purchase_price: number;
+  clearance_price: number;
+  clearance_percent: number;
+};
+
+export type EcommerceClearancePreviewProduct = {
+  id: string;
+  name: string;
+  sale_price: number;
+  purchase_price: number | null;
+  current_price: number;
+  new_price: number | null;
+  status: "aplica" | "sin_costo" | "sin_rebaja";
+  price_goes_up: boolean;
+};
+
+export type EcommerceClearanceResponse = {
+  categories: EcommerceClearanceCategory[];
+  data: EcommerceClearanceProduct[] | EcommerceClearancePreviewProduct[];
+  summary?: {
+    total: number;
+    applies: number;
+    no_cost: number;
+    no_discount: number;
+    price_goes_up: number;
+  };
+  pagination: { page: number; limit: number; total: number; pages: number };
+};
+
+export async function getEcommerceClearance(
+  session: Session,
+  params: { page?: number; limit?: number; categoryId?: string; percent?: number } = {},
+) {
+  const query = new URLSearchParams();
+  if (params.percent !== undefined) query.set("percent", String(params.percent));
+  if (params.categoryId) query.set("category_id", params.categoryId);
+  query.set("page", String(params.page ?? 1));
+  query.set("limit", String(params.limit ?? 50));
+  return apiRequest<EcommerceClearanceResponse>(`/ecommerce-clearance?${query}`, { session });
+}
+
+export async function applyEcommerceClearance(
+  session: Session,
+  percent: number,
+  categoryId: string | null,
+) {
+  return apiRequest<{ summary: NonNullable<EcommerceClearanceResponse["summary"]> }>(
+    "/ecommerce-clearance",
+    { method: "POST", session, body: { action: "apply", percent, category_id: categoryId } },
+  );
+}
+
+export async function removeEcommerceClearance(session: Session, categoryId: string | null) {
+  return apiRequest<{ removed: number }>("/ecommerce-clearance", {
+    method: "POST",
+    session,
+    body: { action: "remove", category_id: categoryId },
+  });
+}

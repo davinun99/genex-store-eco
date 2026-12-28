@@ -15,7 +15,9 @@ export function isStorefrontProduct(product: { name: string; sku: string }): boo
   return import.meta.env.DEV;
 }
 
-export function getVariantAvailableStock(variant: NonNullable<InventarioProduct["variants"]>[number]) {
+export function getVariantAvailableStock(
+  variant: NonNullable<InventarioProduct["variants"]>[number],
+) {
   const stock = Number(variant.available_stock ?? variant.stock ?? 0);
   return Number.isFinite(stock) ? Math.max(0, stock) : 0;
 }

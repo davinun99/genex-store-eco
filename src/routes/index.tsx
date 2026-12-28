@@ -208,7 +208,7 @@ function Home() {
             isStorefrontProduct(product) &&
             Boolean(
               product.image_url?.trim() ||
-                product.variants?.some((variant) => Boolean(variant.image_url?.trim())),
+              product.variants?.some((variant) => Boolean(variant.image_url?.trim())),
             ) &&
             getPromotionPrice(product).isPromoted,
         )

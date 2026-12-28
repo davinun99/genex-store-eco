@@ -323,9 +323,7 @@ export function ProductImageManager({ email, session }: { email: string; session
                               <button
                                 type="button"
                                 disabled={busyId === product.id}
-                                onClick={() =>
-                                  void deleteImage(product, variant.id, variant.name)
-                                }
+                                onClick={() => void deleteImage(product, variant.id, variant.name)}
                                 className="grid size-9 shrink-0 place-items-center border border-black/15 text-black/60 hover:border-destructive hover:text-destructive disabled:opacity-50"
                                 aria-label={`Eliminar foto de ${variant.name}`}
                               >

@@ -582,7 +582,8 @@ function Checkout() {
                     `¡Hola! Quiero hacer un pedido en ${STORE.name} por ${formatGs(totalAmount)}:\n` +
                       items
                         .map(
-                          (i) => `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""}${i.sizeMl ? ` (${i.sizeMl} ml)` : ""}`,
+                          (i) =>
+                            `• ${i.quantity}x ${i.name}${i.variantName ? ` (${i.variantName})` : ""}${i.sizeMl ? ` (${i.sizeMl} ml)` : ""}`,
                         )
                         .join("\n"),
                   )}`}
