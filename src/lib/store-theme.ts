@@ -1,8 +1,8 @@
-export type StoreThemeMode = "standard" | "christmas";
+export type StoreThemeMode = "standard" | "new-year";
 
-// Change this to "standard" after the holiday season to restore the original GENEX blue theme.
+// Change this to "standard" after the New Year campaign to restore the original GENEX blue theme.
 export const STORE_THEME = {
-  mode: "christmas" as StoreThemeMode,
+  mode: "new-year" as StoreThemeMode,
 };
 
-export const isChristmasTheme = STORE_THEME.mode === "christmas";
+export const isNewYearTheme = STORE_THEME.mode === "new-year";

@@ -110,12 +110,12 @@
   --ring: oklch(0.7 0.15 260);
 }
 
-:root[data-store-theme="christmas"] {
+:root[data-store-theme="new-year"] {
   --brand: #17633b;
   --ring: #17633b;
 }
 
-:root.dark[data-store-theme="christmas"] {
+:root.dark[data-store-theme="new-year"] {
   --brand: #17633b;
   --ring: oklch(0.7 0.13 150);
   --accent: oklch(0.3 0.04 150);

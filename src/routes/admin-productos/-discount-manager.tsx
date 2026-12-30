@@ -9,7 +9,6 @@ import {
   type EcommerceDiscountProposal,
 } from "@/integrations/inventario/ecommerce-api";
 import { formatGs, roundPriceUpToThousand } from "@/lib/format";
-import { PROMOTION } from "@/lib/promotion";
 import { CenteredMessage } from "./-shared";
 import { ClearanceManager } from "./-clearance-manager";
 
@@ -148,8 +147,8 @@ export function ProductDiscountManager({
                 Propuestas de descuento
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-black/55">
-                Calculadas con hasta {PROMOTION.discountPercent}% OFF, redondeo a Gs. 1.000 y al
-                menos 10% de margen sobre el costo. Solo se publican cuando las aprobás.
+                Calculadas individualmente para cada producto, con redondeo a Gs. 1.000 y al menos
+                10% de margen sobre el costo. Solo se publican cuando las aprobás.
               </p>
             </div>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
@@ -192,10 +191,7 @@ export function ProductDiscountManager({
                   approveProposals.mutate(
                     pendingProposals.slice(0, 50).map((proposal) => ({
                       product_id: proposal.id,
-                      discount_percent: Math.min(
-                        Number(proposal.proposed_discount_percent),
-                        PROMOTION.discountPercent,
-                      ),
+                      discount_percent: Number(proposal.proposed_discount_percent),
                     })),
                   );
                 }}
@@ -275,10 +271,7 @@ export function ProductDiscountManager({
                 <tbody className="divide-y divide-black/10">
                   {proposals.map((product) => {
                     const isDiscounted = hasDiscount(product);
-                    const proposalDiscountPercent = Math.min(
-                      Number(product.proposed_discount_percent),
-                      PROMOTION.discountPercent,
-                    );
+                    const proposalDiscountPercent = Number(product.proposed_discount_percent);
                     const proposedPrice = roundPriceUpToThousand(
                       Number(product.sale_price) * (1 - proposalDiscountPercent / 100),
                     );

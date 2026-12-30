@@ -3,8 +3,7 @@ import { roundPriceUpToThousand } from "@/lib/format";
 
 export const PROMOTION = {
   active: true,
-  headline: "OFERTAS ESPECIALES · HASTA 20% OFF EN PRODUCTOS SELECCIONADOS",
-  discountPercent: 20,
+  headline: "OFERTAS ESPECIALES EN TODO EL CATÁLOGO",
 } as const;
 
 export type PromotionPrice = {
@@ -27,13 +26,7 @@ export function getPromotionPrice(
   const backendPriceRounded = roundPriceUpToThousand(
     Number.isFinite(backendPrice) ? backendPrice : Number.isFinite(listPrice) ? listPrice : 0,
   );
-  const maxDiscountPrice = roundPriceUpToThousand(
-    originalPrice * (1 - PROMOTION.discountPercent / 100),
-  );
-  const price =
-    backendPriceRounded < originalPrice
-      ? Math.max(backendPriceRounded, maxDiscountPrice)
-      : backendPriceRounded;
+  const price = backendPriceRounded;
   const isPriceCorrection = price > originalPrice;
   const isPromoted = price < originalPrice;
   const discountPercent = isPromoted ? Math.round((1 - price / originalPrice) * 10_000) / 100 : 0;
