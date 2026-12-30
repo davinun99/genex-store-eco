@@ -3,6 +3,7 @@ const DECANT_MARGIN = 0.5;
 const PRICE_ROUNDING = 1_000;
 
 export const DECANT_SIZES = [5, 10] as const;
+export const DECANTS_ENABLED = false;
 
 export function isPerfumeProduct(categoryName: string | undefined, productName: string): boolean {
   return /perfume|fragancia/i.test(`${categoryName ?? ""} ${productName}`);

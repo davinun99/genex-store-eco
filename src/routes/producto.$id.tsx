@@ -27,6 +27,7 @@ import { useState } from "react";
 import {
   calculateDecantPrice,
   DECANT_SIZES,
+  DECANTS_ENABLED,
   getBottleVolumeMl,
   isPerfumeProduct,
 } from "@/lib/perfume-decants";
@@ -451,7 +452,7 @@ function ProductPage() {
 
                 {productStock > 0 && selectedStock > 0 && (
                   <div className="mt-5 border border-black/15 p-4 xl:p-5">
-                    {isPerfume && (
+                    {isPerfume && DECANTS_ENABLED && (
                       <fieldset className="mb-5 border-b border-black/10 pb-5">
                         <legend className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                           Elegí la presentación
@@ -477,6 +478,12 @@ function ProductPage() {
                           Los tamaños de 5 ml y 10 ml se entregan fraccionados en atomizador.
                         </p>
                       </fieldset>
+                    )}
+                    {isPerfume && !DECANTS_ENABLED && (
+                      <p className="mb-5 border-b border-black/10 pb-4 text-xs leading-5 text-muted-foreground">
+                        Los decants están pausados durante la promoción. La presentación completa
+                        sigue disponible.
+                      </p>
                     )}
                     <div className="flex items-center justify-between gap-4">
                       <div>

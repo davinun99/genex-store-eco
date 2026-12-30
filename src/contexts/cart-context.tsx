@@ -9,7 +9,11 @@ import {
 } from "react";
 import { getEcommerceProduct } from "@/integrations/inventario/ecommerce-api";
 import { getCartItemKey } from "@/lib/cart-item";
-import { calculateDecantPrice, getBottleVolumeMl } from "@/lib/perfume-decants";
+import {
+  calculateDecantPrice,
+  DECANTS_ENABLED,
+  getBottleVolumeMl,
+} from "@/lib/perfume-decants";
 import { getPromotionPrice } from "@/lib/promotion";
 import {
   getProductAvailableStock,
@@ -60,14 +64,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const storedItems = JSON.parse(raw) as CartItem[];
         setItems(
-          storedItems.map((item) => ({
+          storedItems
+            .filter((item) => DECANTS_ENABLED || !item.sizeMl)
+            .map((item) => ({
             ...item,
             price: roundPriceUpToThousand(item.price),
             originalPrice:
               item.originalPrice === undefined
                 ? undefined
                 : roundPriceUpToThousand(item.originalPrice),
-          })),
+            })),
         );
       }
     } catch {
